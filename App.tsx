@@ -30,6 +30,9 @@ const App: React.FC = () => {
       if (window.aistudio && typeof window.aistudio.hasSelectedApiKey === 'function') {
         const selected = await window.aistudio.hasSelectedApiKey();
         setIsKeySelected(selected);
+      } else {
+        // Outside AI Studio the key comes from .env.local
+        setIsKeySelected(true);
       }
     };
     checkKey();
@@ -414,11 +417,13 @@ const App: React.FC = () => {
                   <div className="flex items-center gap-6 mb-10 p-6 bg-slate-50 rounded-3xl">
                     <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-2xl flex flex-col items-center justify-center border border-emerald-200 shadow-sm">
                       <span className="text-2xl font-black">{(currentResult.model.metricValue * 100).toFixed(0)}%</span>
-                      <span className="text-[10px] uppercase font-bold">Accuracy</span>
+                      <span className="text-[10px] uppercase font-bold">{currentResult.model.metricName}</span>
                     </div>
                     <div>
                       <h4 className="text-xl font-bold text-slate-800">Target Driver: {currentResult.model.targetName}</h4>
-                      <p className="text-slate-500 text-sm">Automated {currentResult.model.problemType} model trained on current sample.</p>
+                      <p className="text-slate-500 text-sm">{currentResult.model.problemType === 'classification'
+                          ? `Best single-column rule, tested on held-out rows. Always guessing the most common class scores ${((currentResult.model.baseline ?? 0) * 100).toFixed(0)}%.`
+                          : 'Strongest correlation between a numeric column and the target.'}</p>
                     </div>
                   </div>
 
@@ -428,7 +433,7 @@ const App: React.FC = () => {
                       <div key={i}>
                         <div className="flex justify-between mb-2">
                           <span className="font-bold text-slate-800 uppercase tracking-tight">{f.column}</span>
-                          <span className="text-indigo-600 font-bold">Impact: {(f.score * 100).toFixed(1)}%</span>
+                          <span className="text-indigo-600 font-bold">Score: {(f.score * 100).toFixed(1)}%</span>
                         </div>
                         <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                           <div 
@@ -443,8 +448,8 @@ const App: React.FC = () => {
               ) : (
                 <div className="text-center py-10">
                   <div className="p-4 bg-slate-50 text-slate-400 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6"><Search /></div>
-                  <h4 className="text-xl font-bold mb-2">Target Variable Required</h4>
-                  <p className="text-slate-500 mb-6">Specify a column (e.g., Sales, Target, Survived) during setup to generate predictive drivers.</p>
+                  <h4 className="text-xl font-bold mb-2">No Prediction Available</h4>
+                  <p className="text-slate-500 mb-6">Choose a target column (e.g., Sales, Target, Survived) during setup. Classification needs at least 10 labelled rows.</p>
                 </div>
               )}
             </div>
@@ -513,7 +518,7 @@ const App: React.FC = () => {
               <span className="font-bold text-lg tracking-tight">AIDA Analyst</span>
             </div>
             <p className="text-slate-500 leading-relaxed max-w-sm mx-auto md:mx-0">
-              Your autonomous AI-native data analyst. No servers, no data leaves your browser.
+              Your autonomous AI-native data analyst. Your rows stay in the browser; only column names and summary statistics go to Gemini.
             </p>
           </div>
           <div>

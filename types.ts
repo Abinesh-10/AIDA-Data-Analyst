@@ -39,6 +39,7 @@ export interface ModelPerformance {
   problemType: 'classification' | 'regression';
   metricName: string;
   metricValue: number;
+  baseline?: number;
   featureImportance: { column: string; score: number }[];
   targetName: string;
 }

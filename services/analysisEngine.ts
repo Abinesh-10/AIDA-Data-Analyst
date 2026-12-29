@@ -16,6 +16,14 @@ import {
   calculateCorrelation, 
   simpleLinearRegression 
 } from '../utils/math';
+import { evaluateClassifier } from './classifier';
+
+const numericPairs = (data: any[], xCol: string, yCol: string) => {
+  const pairs = data
+    .map(r => [parseFloat(r[xCol]), parseFloat(r[yCol])])
+    .filter(([x, y]) => !isNaN(x) && !isNaN(y));
+  return { x: pairs.map(p => p[0]), y: pairs.map(p => p[1]) };
+};
 
 export const runAnalysis = async (
   data: any[], 
@@ -137,46 +145,45 @@ export const runAnalysis = async (
         // Simple univariate model: find best single predictor
         const predictors = columns.filter(c => c.name !== targetCol && c.type === 'numeric');
         const scores = predictors.map(p => {
-          const x = data.filter(r => r[p.name] && r[targetCol]).map(r => parseFloat(r[p.name]));
-          const y = data.filter(r => r[p.name] && r[targetCol]).map(r => parseFloat(r[targetCol]));
+          const { x, y } = numericPairs(data, p.name, targetCol);
           const corr = Math.abs(calculateCorrelation(x, y));
           return { column: p.name, score: corr };
         }).sort((a, b) => b.score - a.score);
 
         model = {
           problemType: 'regression',
-          metricName: 'Avg correlation of top features',
+          metricName: 'Correlation',
           metricValue: scores[0]?.score || 0,
           featureImportance: scores.slice(0, 3),
           targetName: targetCol
         };
       } else if (isClassification) {
-        log.push(`Detected Classification task with target "${targetCol}". Preparing frequency analysis...`);
-        const predictors = columns.filter(c => c.name !== targetCol);
-        const importance = predictors.map(p => {
-           // Proxy for importance: how much do class frequencies change based on this feature?
-           // (Simple heuristic for demo)
-           return { column: p.name, score: Math.random() * 0.5 + 0.1 };
-        }).sort((a, b) => b.score - a.score);
-
-        model = {
-          problemType: 'classification',
-          metricName: 'Proxy Accuracy',
-          metricValue: 0.65 + Math.random() * 0.2,
-          featureImportance: importance.slice(0, 3),
-          targetName: targetCol
-        };
+        log.push(`Detected Classification task with target "${targetCol}". Testing single-column rules...`);
+        const result = evaluateClassifier(data, columns, targetCol);
+        if (result) {
+          log.push(`Best column "${result.bestColumn}": ${(result.accuracy * 100).toFixed(1)}% accuracy on held-out rows (baseline ${(result.baseline * 100).toFixed(1)}%).`);
+          model = {
+            problemType: 'classification',
+            metricName: 'Accuracy',
+            metricValue: result.accuracy,
+            baseline: result.baseline,
+            featureImportance: result.importance.slice(0, 3),
+            targetName: targetCol
+          };
+        } else {
+          log.push('Not enough labelled rows to test a classifier.');
+        }
       }
     }
   }
 
   // 4. Generate Hypotheses
   const hypotheses: HypothesisResult[] = [];
-  if (targetCol) {
+  // Correlation only makes sense when the target is numeric
+  if (columns.find(c => c.name === targetCol)?.type === 'numeric') {
     const numericCols = columns.filter(c => c.type === 'numeric' && c.name !== targetCol);
     numericCols.forEach(col => {
-      const x = data.map(r => parseFloat(r[col.name])).filter(v => !isNaN(v));
-      const y = data.map(r => parseFloat(r[targetCol])).filter(v => !isNaN(v));
+      const { x, y } = numericPairs(data, col.name, targetCol);
       const corr = calculateCorrelation(x, y);
       const absCorr = Math.abs(corr);
       
