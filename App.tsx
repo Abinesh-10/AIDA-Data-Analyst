@@ -107,7 +107,7 @@ const App: React.FC = () => {
           Reports written with Gemini 3 Flash
         </div>
         <h1 className="text-6xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight">
-          AIDA <span className="text-indigo-600">Autonomous Analyst</span>
+          AIDA <span className="text-indigo-600">Data Analyst</span>
         </h1>
         <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
           Upload a CSV to get summary statistics, data-quality checks and a short written report.
