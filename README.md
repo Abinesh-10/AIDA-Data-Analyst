@@ -1,20 +1,45 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# AIDA: Autonomous Data Analyst
 
-# Run and deploy your AI Studio app
+A browser-based tool that turns a CSV file into a readable report, aimed at people who don't write code.
 
-This contains everything you need to run your app locally.
+> Despite the repository name, this is a data analysis project, not a security tool.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1iMwHO758R9_Vs5qpNarwfIdKzWxe_WTi
+## Features
 
-## Run Locally
+- **Column profiling:** infers types and calculates mean, median, spread, quartiles and top values
+- **Data-quality checks:** flags mostly empty columns, constant columns and outliers (IQR method)
+- **Relationships:** measures how numeric columns correlate with a target you choose
+- **Executive summary:** sends summary statistics to Gemini and displays a short written report
+- **History:** keeps previous analyses
 
-**Prerequisites:**  Node.js
+## Run locally
 
+Requires Node.js and a [Gemini API key](https://aistudio.google.com/apikey).
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```bash
+git clone https://github.com/Abinesh-10/AIDA-Security-Analysis.git
+cd AIDA-Security-Analysis
+npm install
+```
+
+Create a `.env.local` file (ignored by Git):
+
+```
+GEMINI_API_KEY=your_key_here
+```
+
+```bash
+npm run dev
+```
+
+The app runs at http://localhost:3000.
+
+## Known limitations
+
+- **Classification results are placeholders.** The accuracy and feature-importance values are randomly generated, not the output of a trained model.
+- Regression mode ranks columns by correlation; it does not train a full model.
+- The Gemini key is bundled into the browser code, so don't deploy this publicly without moving that call to a server.
+
+## Built with
+
+React 19, TypeScript, Vite and the Google Gen AI SDK
