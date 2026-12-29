@@ -104,13 +104,13 @@ const App: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 py-16">
       <div className="text-center mb-16">
         <div className="inline-flex items-center px-4 py-2 rounded-full bg-indigo-50 text-indigo-700 font-medium text-sm mb-6 border border-indigo-100">
-          ✨ Powered by Gemini 3 Flash
+          Reports written with Gemini 3 Flash
         </div>
         <h1 className="text-6xl font-extrabold text-slate-900 tracking-tight mb-6 leading-tight">
           AIDA <span className="text-indigo-600">Autonomous Analyst</span>
         </h1>
         <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-          The world's first AI-driven browser-side data scientist. Get executive insights, health scores, and predictive models in seconds.
+          Upload a CSV to get summary statistics, data-quality checks and a short written report.
         </p>
         
         {!isKeySelected && (
